@@ -176,7 +176,7 @@ a.icon-btn { text-decoration: none; }
 #score { color: var(--gold); }
 .stat-combo.is-hot { border-color: var(--line); }
 .stat-combo.is-hot .stat-value { color: var(--gold); }
-.bump { animation: bump 0.26s ease; }
+.bump { animation: none; } /* bez treskanja brojeva kad pojedeš hranu */
 @keyframes bump {
   40% { transform: scale(1.18); }
   100% { transform: scale(1); }
@@ -552,4 +552,31 @@ canvas { display: block; width: 100%; height: 100%; }
 
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; }
+}
+
+
+/* ── TELEFON: novi raspored, usklađen sa aplikacijom The Golden Circle ──
+   Upravljanje samo prevlačenjem po tabli, bez strelica. */
+@media (pointer: coarse) and (orientation: portrait) {
+  html, body { font-family: "Inter", system-ui, -apple-system, sans-serif; }
+  .dpad { display: none !important; }
+  .main {
+    display: grid;
+    grid-template-columns: repeat(15, minmax(0, 1fr));
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    gap: 10px 6px;
+  }
+  .topbar, .hud, .top-actions { display: contents; }
+  .brand { display: none; }
+  .stat { grid-row: 1; grid-column: span 5; padding: 10px 14px; border-radius: 16px; border-color: #2C2C2C; background: #161616; }
+  .stat-label { font-size: 10px; letter-spacing: .18em; }
+  .stat-value { font: 600 22px/1.2 "Inter", sans-serif; }
+  .stage { grid-row: 2; grid-column: 1 / -1; }
+  .board { border-radius: 22px; }
+  .icon-btn, .hud .icon-btn { grid-row: 3; grid-column: span 3; justify-self: center; width: 52px; height: 52px; min-height: 52px; border-radius: 16px; border-color: #2C2C2C; background: #161616; }
+  #pause-btn:not(:disabled) { background: #FFB132; color: #111; border-color: #FFB132; }
+  .screen-title { font-family: "Playfair Display", Georgia, serif; font-weight: 500; letter-spacing: .08em; }
+  .btn { border-radius: 14px; font-family: "Inter", sans-serif; }
+  .seg { border-radius: 14px; }
+  .seg button { border-radius: 10px; font-family: "Inter", sans-serif; }
 }
