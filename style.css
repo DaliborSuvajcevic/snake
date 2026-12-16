@@ -580,3 +580,13 @@ canvas { display: block; width: 100%; height: 100%; }
   .seg { border-radius: 14px; }
   .seg button { border-radius: 10px; font-family: "Inter", sans-serif; }
 }
+
+/* Nedeljna TOP 5 lista sa imenima (unutar aplikacije) */
+.lbtabs { display: flex; gap: 6px; margin: 4px 0 12px; }
+.lbtabs button { flex: 1; font: 500 11px/1 Inter, system-ui, sans-serif; letter-spacing: .08em; padding: 8px 0; border-radius: 999px; border: 1px solid rgba(255,177,50,.35); background: transparent; color: #cfc6b4; cursor: pointer; }
+.lbtabs button.on { background: var(--gold); border-color: var(--gold); color: #111; font-weight: 700; }
+.scores li .nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: Inter, system-ui, sans-serif; font-weight: 600; }
+.scores li .nm em { font-style: normal; font-size: 11px; font-weight: 500; color: var(--gold); margin-left: 6px; }
+.scores li.me { background: rgba(255,177,50,.14); }
+.daily-line { white-space: pre-line; }
+.scores li .nm { margin-left: 10px; }

@@ -728,6 +728,7 @@
     store.set(key, list);
     lastSavedIndex = score > 0 ? list.indexOf(score) : -1;
     lastRunRecord = score > 0 && score > prevBest;
+    if (inApp && score > 0) { lbView = null; try { window.parent.postMessage({ gc: "snake-score", speed: runSpeed, score }, location.origin); } catch (e) {} }
     ui.recordBadge.classList.toggle("hidden", !lastRunRecord);
     updateLeaderboard();
   }
@@ -1056,8 +1057,59 @@
     if (animate) { bump(ui.score); if (combo > 1) bump(ui.combo); }
   }
 
+  /* Nedeljna TOP 5 lista sa imenima: radi samo unutar Golden Circle aplikacije (prijavljeni korisnici) */
+  const inApp = window.parent !== window;
+  const remote = {};
+  let lbView = null, lbTabs = null;
+  const askTop = (speed) => { if (inApp) try { window.parent.postMessage({ gc: "snake-top", speed }, location.origin); } catch (e) {} };
+  window.addEventListener("message", (e) => {
+    const d = e.data;
+    if (!inApp || e.source !== window.parent || e.origin !== location.origin || !d || d.gc !== "snake-top" || !SPEEDS[d.speed]) return;
+    remote[d.speed] = Array.isArray(d.rows) ? d.rows : null;
+    updateLeaderboard();
+  });
+  function renderRemote(key, rows) {
+    if (!lbTabs) {
+      lbTabs = document.createElement("div");
+      lbTabs.className = "lbtabs";
+      Object.keys(SPEEDS).forEach((k) => {
+        const b = document.createElement("button");
+        b.type = "button"; b.dataset.k = k; b.textContent = SPEEDS[k].label.toUpperCase();
+        b.addEventListener("click", () => { lbView = k; updateLeaderboard(); askTop(k); });
+        lbTabs.appendChild(b);
+      });
+      ui.lbTitle.after(lbTabs);
+    }
+    lbTabs.hidden = false;
+    lbTabs.querySelectorAll("button").forEach((b) => b.classList.toggle("on", b.dataset.k === key));
+    ui.lbTitle.textContent = "TOP 5 · OVA NEDELJA";
+    ui.scoresList.innerHTML = "";
+    const top = rows.filter((r) => r.pos <= 5);
+    if (!top.length) {
+      const li = document.createElement("li");
+      li.className = "empty";
+      li.textContent = "Još nema rezultata ove nedelje";
+      ui.scoresList.appendChild(li);
+    }
+    top.forEach((r) => {
+      const li = document.createElement("li");
+      if (r.pos === 1) li.classList.add("is-top");
+      if (r.me) li.classList.add("me");
+      const rk = document.createElement("span"); rk.className = "rank"; rk.textContent = r.pos + ".";
+      const nm = document.createElement("span"); nm.className = "nm"; nm.textContent = r.name;
+      if (r.me) { const t = document.createElement("em"); t.textContent = "ti"; nm.appendChild(t); }
+      const v = document.createElement("span"); v.className = "val"; v.textContent = r.score;
+      li.append(rk, nm, v);
+      ui.scoresList.appendChild(li);
+    });
+    const mine = rows.find((r) => r.me);
+    ui.dailyLine.textContent = (mine ? `Tvoj najbolji: ${mine.score} · ${mine.pos}. mesto` : "Još nemaš rezultat ove nedelje") + "\nNova lista počinje u ponedeljak u 00:00";
+  }
+
   function updateLeaderboard() {
-    const key = state === "menu" ? speedKey : runSpeed;
+    const key = lbView || (state === "menu" ? speedKey : runSpeed);
+    if (Array.isArray(remote[key])) return renderRemote(key, remote[key]);
+    if (lbTabs) lbTabs.hidden = true;
     let list = store.get("gc_scores_" + key, []);
     if (!Array.isArray(list)) list = [];
     ui.lbTitle.textContent = `TOP 5 · ${SPEEDS[key].label.toUpperCase()}`;
@@ -1119,6 +1171,7 @@
     if (!SPEEDS[key]) return;
     speedKey = key;
     store.set("gc_speed", key);
+    lbView = null;
     document.querySelectorAll("#speed-seg button").forEach((b) => b.classList.toggle("active", b.dataset.speed === key));
     updateLeaderboard();
     updateHud();
@@ -1530,6 +1583,7 @@
   updateLeaderboard();
   updateHud();
   showScreen(ui.menu);
+  Object.keys(SPEEDS).forEach(askTop);
   fitBoard();
   crownImg.addEventListener("load", render);
   requestAnimationFrame(frame);
